@@ -4,7 +4,7 @@ import{Bag,M,rbox,PI}from'../../js/gfx.js';
 const V=THREE.Vector3,Q=THREE.Quaternion;export const DS=.96;const h=DS/2;
 const NRM=[null,new V(0,1,0),new V(1,0,0),new V(0,0,1),new V(0,0,-1),new V(-1,0,0),new V(0,-1,0)];
 export const dieGeo=()=>{const k=new Bag();k.add(rbox(DS,DS,DS,.17,4),'#fffefa');const o=.24,P={1:[[0,0]],2:[[-o,-o],[o,o]],3:[[-o,-o],[0,0],[o,o]],4:[[-o,-o],[o,o],[-o,o],[o,-o]],5:[[-o,-o],[o,o],[-o,o],[o,-o],[0,0]],6:[[-o,-o],[o,o],[-o,o],[o,-o],[-o,0],[o,0]]};
-  for(let n=1;n<7;n++){const q=new Q().setFromUnitVectors(new V(0,0,1),NRM[n]);for(const[x,y]of P[n]){const p=new V(x,y,h+.004).applyQuaternion(q);k.add(new THREE.CircleGeometry(n===1?.17:.092,20),n===1||n===4?'#dd2f1f':'#1b3a40',new THREE.Matrix4().compose(p,q,new V(1,1,1)))}}return k.geo()};
+  for(let n=1;n<7;n++){const q=new Q().setFromUnitVectors(new V(0,0,1),NRM[n]);for(const[x,y]of P[n]){const p=new V(x,y,h+.004).applyQuaternion(q);k.add(new THREE.CircleGeometry(n===1?.17:.092,20),n===1||n===4?'#cf1a0c':'#071a1e',new THREE.Matrix4().compose(p,q,new V(1,1,1)))}}return k.geo()};
 const COR=[];for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])COR.push(new V(x*h*.93,y*h*.93,z*h*.93));
 // 回傳每顆骰子的 60 格路徑與碰撞時間。R：盤子半徑
 function once(n,R=2.05,rnd=Math.random){const G=30,dt=1/240,I=DS*DS/6,B=[];for(let i=0;i<n;i++){const a=rnd()*PI*2;B.push({p:new V((i-(n-1)/2)*1.15+(rnd()-.5)*.2,2.5+rnd()*.5+i*.35,-1.5),v:new V((rnd()-.5)*2.4,-1.5-rnd(),3.6+rnd()*1.6),q:new Q(rnd()-.5,rnd()-.5,rnd()-.5,rnd()-.5).normalize(),w:new V(11+rnd()*9,(rnd()-.5)*14,(rnd()-.5)*18),f:[],rest:0,done:false})}

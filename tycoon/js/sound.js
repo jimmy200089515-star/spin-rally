@@ -18,5 +18,8 @@ export class Snd extends Sfx{
   turn(){this.seq([[784,0],[1175,.11]],{l:.3,v:.11})}
   win(){this.seq([[523,0],[523,.14],[523,.28],[784,.42],[659,.66],[784,.82],[1047,1]],{l:.5,v:.12});this.cheer?.(.8,2)}
   steam(){this.hiss({f0:2600,f1:5200,l:.8,v:.09,q:.5})}
+  whoosh(v=1){this.hiss({f0:500,f1:3800,l:.35,v:.14*v,q:.7})}
+  thunder(){this.hiss({f0:700,f1:60,l:1.7,v:.34,q:.4});this.knock([[62,.4,.5],[41,.4,.8]],.1,200,.9)}
+  event(k){if(k==='rain'){this.thunder();setTimeout(()=>this.hiss({f0:2400,f1:1800,l:2.2,v:.09,q:.4}),300)}else if(k==='fest'){for(const[t,f]of[[0,1],[.18,1.5],[.3,1],[.45,2],[.62,1.5],[.78,1]])setTimeout(()=>{this.knock([[150*f,.22,.1],[620*f,.08,.16]],.07,1600,.7)},t*1000)}else if(k==='dark'){this.tone(330,{l:.9,v:.1,type:'sawtooth'});setTimeout(()=>this.knock([[90,.3,.3]],.2,400,.8),240)}else if(k==='star')this.seq([[1568,0],[2093,.1],[1760,.2],[2637,.32],[3136,.46]],{l:.7,v:.055});else this.seq([[659,0],[784,.1],[1047,.2],[1319,.32]],{l:.4,v:.1})}
   horn(){this.tone(440,{l:.16,v:.08,type:'square'});this.tone(440,{t:.22,l:.3,v:.08,type:'square'})}
 }
