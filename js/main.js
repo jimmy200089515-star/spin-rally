@@ -1,5 +1,5 @@
 // 主程式：選單、配對、比賽流程
-import{Match,ASSIST,LEVEL,SHOT,kind}from'./match.js';import{View}from'./view.js';import{VENUES}from'./venue.js';import{LOOKS,PLAYABLE,KITS,preload}from'./man.js';import{Sound}from'./audio.js';
+import{Match,ASSIST,LEVEL,SHOT,kind}from'./match.js';import{View}from'./view.js';import{VENUES,LITE}from'./venue.js';import{ready}from'./fans.js';import{LOOKS,PLAYABLE,KITS,preload}from'./man.js';import{Sound}from'./audio.js';
 import{Quality}from'./quality.js';import{PeerNet,RoomNet,cleanCode,askRoom,NOROOM}from'./net.js';import{startPad,WHY,whyOf}from'./pad.js';
 const $=i=>document.getElementById(i),cl=(v,a,b)=>v<a?a:v>b?b:v,now=()=>performance.now();
 const inClaude=!!window.claude?.use,roomP=inClaude?askRoom():Promise.resolve(null);
@@ -11,8 +11,8 @@ const goPad=async c=>{const room=await Promise.race([roomP,new Promise(r=>setTim
 if(hash())goPad(hash());else boot();
 async function boot(){
   await new Promise(r=>setTimeout(r,30));try{await Promise.race([Promise.all(['900 80px Saira','700 80px "Saira Extra Condensed"'].map(f=>document.fonts.load(f,'0A'))),new Promise(r=>setTimeout(r,1500))])}catch{}
-  // 先抓開場兩位球員，其他人在背景慢慢下載
-  await Promise.race([preload([O.look%6,(O.look+1)%6]).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]);preload([0,1,2,3,4,5]).catch(()=>{});
+  // 先抓開場兩位球員，其他人在背景慢慢下載；觀眾同時下載，球員好了最多再等它 2.5 秒
+  const fans=ready(LITE);await Promise.race([preload([O.look%6,(O.look+1)%6]).catch(()=>{}),new Promise(r=>setTimeout(r,15000))]);await Promise.race([fans,new Promise(r=>setTimeout(r,2500))]);preload([0,1,2,3,4,5]).catch(()=>{});
   let V;try{V=new View($('view'))}catch(e){$('loadt').textContent='這個瀏覽器開不了 3D 畫面，請改用較新的 Safari 或 Chrome';throw e}
   const G={mode:'demo',m:null,side:0,duo:false,t0:0,ps:[]};window.__g={G,V,O,snd};
   const pads=[0,1].map(()=>({on:false,q:null,t:0,seq:0,s:null,hand:1,ev:0,et:0,pw:0,mo:0,st:0,cid:0,rd:false,b:0}));
