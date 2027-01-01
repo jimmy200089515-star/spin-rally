@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>旋風桌球</title>
+<meta name="claude:search" content="旋風桌球是一款 3D 桌球對打遊戲：手機、平板或電腦當螢幕，另一支手機當球拍，真的揮手就能擊球。可以跟四種強度的電腦對手打、兩支手機在同一個螢幕左右分割畫面對打，或用房間代碼兩個螢幕線上對打。有體育館、廟口夜市、夕陽海灘三個場地，球會旋轉、上旋下旋和殺球。Table tennis, ping pong, phone as paddle, motion control, two player.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wght@500;700;900&family=Saira+Extra+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body class="boot">
+<canvas id="view" aria-label="球桌畫面"></canvas>
+<div id="load"><b>旋風桌球</b><span id="loadt">正在擺球桌</span></div>
+
+<main id="home" hidden>
+  <section class="menu">
+    <h1>旋風桌球</h1>
+    <div id="mA">
+      <div class="play"><button class="go" id="bAI">跟電腦打</button><button id="bDr">練習球路</button></div>
+      <div class="seg" id="lvl" aria-label="電腦強度"></div>
+      <button class="big2" id="bDuo"><b>雙人對打，同一個螢幕</b><small></small></button>
+      <div class="two"><button id="bHost">線上開房間</button><button id="bJoin">加入房間</button></div>
+      <claude-share hidden><button id="bShare">分享、邀請朋友</button></claude-share>
+    </div>
+    <form id="mJ" hidden><label for="code">朋友螢幕上的房間代碼</label><input id="code" class="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE"><p class="err" id="jErr" role="alert"></p><div class="two"><button type="button" id="jBack">返回</button><button class="go" id="jGo">加入</button></div></form>
+    <div id="mR" hidden><p class="lab">房間代碼，給朋友輸入</p><p class="num" id="rCode"></p><ul id="rList"></ul><p class="hint" id="rHint"></p><div class="two"><button id="rBack">離開房間</button><button class="go" id="rGo">開始對打</button></div></div>
+    <div id="vens" role="radiogroup" aria-label="場地"></div>
+    <div class="me"><label for="name">名字</label><input id="name" maxlength="8" autocomplete="off" placeholder="輸入名字"></div>
+    <div id="looks" role="radiogroup" aria-label="球員"></div><div id="kits" role="radiogroup" aria-label="球衣顏色"></div>
+    <div class="opts"><span>賽制</span><div class="seg" id="best"></div><span>擊球輔助</span><div class="seg" id="ast"></div></div>
+    <button class="link" id="snd2">聲音：開</button>
+  </section>
+  <aside class="pair" id="pair"><div id="qr" aria-label="手機配對 QR code"></div><div class="pt"><h2 id="pH2">拿一支手機當球拍</h2><p id="pHow">用手機相機掃描，或在手機開啟這個網頁，輸入代碼</p><p class="num" id="pCode">·····</p><p class="slots"><span id="p1">1P</span><span id="p2">2P</span><button class="link" id="swap">對調</button></p></div><p id="pSt" class="st" role="status"></p><button id="pTry" hidden>再試一次</button><button id="bPad">這台當球拍</button><button id="pairX" class="go" hidden>回到比賽</button></aside>
+</main>
+
+<div id="hud" hidden>
+  <div id="sb"><div id="c0"><i id="k0"></i><span id="n0"></span><em id="g0">0</em><b id="s0">0</b></div><div id="c1"><b id="s1">0</b><em id="g1">0</em><span id="n1"></span><i id="k1"></i></div></div>
+  <div class="half" id="b0"><div class="msg" id="m0" role="status"></div><div class="foe" id="f0"></div><div class="tag" id="t0"></div><div class="grip" id="h0"></div><div class="cal" id="q0" hidden><svg viewBox="0 0 260 116" aria-hidden="true"><rect x="58" y="34" width="112" height="54" rx="9" fill="#101216" stroke="#fff" stroke-width="3"/><rect x="65" y="40" width="98" height="42" rx="4" fill="#d3202a"/><rect x="156" y="53" width="4" height="16" rx="2" fill="#101216"/><path d="M12 52q18-10 42-6l30 4q8 2 7 9l-2 24q-2 11-14 11H50q-20 0-38-8z" fill="#f0c39c"/><path d="M50 58h36M50 68h36M50 78h34" stroke="#c98f66" stroke-width="2.4" stroke-linecap="round"/><path d="M178 61h28M196 51l11 10-11 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 14l12 2v84l-12 2z" fill="#101216" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><b>先定位球拍</b><span></span><i><u></u></i></div></div>
+  <div class="half" id="b1" hidden><div class="msg" id="m1" role="status"></div><div class="foe" id="f1"></div><div class="tag" id="t1"></div><div class="grip" id="h1"></div><div class="cal" id="q1" hidden><svg viewBox="0 0 260 116" aria-hidden="true"><rect x="58" y="34" width="112" height="54" rx="9" fill="#101216" stroke="#fff" stroke-width="3"/><rect x="65" y="40" width="98" height="42" rx="4" fill="#d3202a"/><rect x="156" y="53" width="4" height="16" rx="2" fill="#101216"/><path d="M12 52q18-10 42-6l30 4q8 2 7 9l-2 24q-2 11-14 11H50q-20 0-38-8z" fill="#f0c39c"/><path d="M50 58h36M50 68h36M50 78h34" stroke="#c98f66" stroke-width="2.4" stroke-linecap="round"/><path d="M178 61h28M196 51l11 10-11 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 14l12 2v84l-12 2z" fill="#101216" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><b>先定位球拍</b><span></span><i><u></u></i></div></div>
+  <div id="dr" hidden><div id="drS" role="tablist" aria-label="球路"></div><b id="drT"></b><p id="drH"></p><div class="dial"><svg viewBox="0 0 150 172" aria-hidden="true"><path id="za" fill="#ffb02e"/><path id="zb" fill="#ffd98a"/><path id="zc" fill="#5cb6ff"/><g id="nd"><path d="M22 82h38v-9l20 13-20 13v-9H22z" fill="#fff" stroke="#08214f" stroke-width="2"/></g><circle cx="22" cy="86" r="9" fill="#fff"/></svg><div><p id="drD">揮一下試試看，不用等球</p><p class="pw">力道<i><u id="drP"></u></i></p></div></div><p id="drV" role="status"></p></div>
+  <div id="ral"></div><p id="tip"></p>
+  <div class="tools"><button id="bCon">連球拍</button><button id="bFs" hidden>全螢幕</button><button id="snd">聲音：開</button><button id="exit">離開</button></div>
+</div>
+<section id="res" hidden><h2 id="resT"></h2><p class="num" id="resG"></p><p id="resS"></p><div class="two"><button id="resHome">回主選單</button><button class="go" id="resAgain">再打一場</button></div></section>
+
+<section id="pad" hidden>
+  <form id="padF"><h1>手機球拍</h1><p id="padP">輸入螢幕上的代碼</p><input id="padC" class="code" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCDE" aria-label="螢幕代碼"><button class="go" id="padGo">連接並開始</button><p id="padE" class="err" role="alert"></p><ul><li>握著手機下半段，上緣就是拍頭</li><li>往螢幕的方向揮出去才算打，換手和移動都不算</li><li>平平揮是抽球，往上揮是拉球，往下切是切球</li><li>握緊手機，周圍留出揮拍的空間</li></ul><button type="button" class="link" id="padX">改用這台裝置當螢幕</button></form>
+  <div id="padW" hidden>
+    <div id="pFace"><div id="pWho">1P</div><div id="pTurn"><b id="pS0">0</b><i></i><b id="pS1">0</b></div><div id="pMsg"></div><div id="pSd"></div><p id="pL"></p><div id="pCal" hidden><svg viewBox="0 0 260 116" aria-hidden="true"><rect x="58" y="34" width="112" height="54" rx="9" fill="#101216" stroke="#fff" stroke-width="3"/><rect x="65" y="40" width="98" height="42" rx="4" fill="#d3202a"/><rect x="156" y="53" width="4" height="16" rx="2" fill="#101216"/><path d="M12 52q18-10 42-6l30 4q8 2 7 9l-2 24q-2 11-14 11H50q-20 0-38-8z" fill="#f0c39c"/><path d="M50 58h36M50 68h36M50 78h34" stroke="#c98f66" stroke-width="2.4" stroke-linecap="round"/><path d="M178 61h28M196 51l11 10-11 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M226 14l12 2v84l-12 2z" fill="#101216" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><b>手機打橫立起來，上緣指向螢幕</b><span id="pCs"></span><i><u id="pCb"></u></i><button type="button" class="link" id="pCf">直接用現在的方向</button></div></div>
+    <div id="pNo" hidden><b>這裡讀不到揮動</b><p>Claude App 不提供動作感應。複製網址，貼到 Safari 或 Chrome 打開，就能真的揮拍。</p><button id="pCp" class="go">複製網址</button><button id="pTp" class="link">先用點的打</button></div><div class="pbt"><button id="pC">重新定位</button><button id="pH">右手</button><button id="pK">力道：適中</button></div>
+  </div>
+</section>
+<script src="./vendor/qrcode.js"></script>
+<script type="module" src="./js/main.js"></script>
+</body>
+</html>

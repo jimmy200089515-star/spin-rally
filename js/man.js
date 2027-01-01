@@ -1,0 +1,91 @@
+// 球員：有關節的角色，手腳用反向運動學，會移位、引拍、擊球、收拍、慶祝
+import*as THREE from'three';import{Bag,M,V,Q,PI,cl,lerp,ss,box,rbox,sph,cyl,loft,std,canvas,FONT}from'./gfx.js';import{makePaddle}from'./table.js';
+export const KITS=[['#d3202a','#fff','#7d0f17'],['#1558d6','#fff','#0c2f7a'],['#0f9d6a','#fff','#075a3c'],['#f2b705','#1a1a1a','#c98500'],['#7a2bd0','#fff','#43127c'],['#ff6a1f','#fff','#a83a04'],['#f4f5f7','#15233f','#27457c'],['#17191f','#ff5a6e','#3a3d48']];
+export const LOOKS=[{n:'阿凱',sk:'#e9b48e',ha:'#1d1714',st:'spike'},{n:'小晴',f:1,sk:'#f3c7a5',ha:'#2a1a14',st:'pony'},{n:'大勇',sk:'#c98d62',ha:'#120f0e',st:'buzz'},{n:'阿寶',sk:'#efc19c',ha:'#5a3220',st:'curly'},{n:'小霏',f:1,sk:'#f0bd98',ha:'#15131a',st:'bob'},{n:'雷哥',sk:'#8d5a3b',ha:'#0e0c0c',st:'fade'},
+  // 6 之後是生涯對手。gl 眼鏡、be 鬍子、vis 護目鏡、cap 帽子
+  {n:'林伯',sk:'#dba981',ha:'#d9d9d6',st:'buzz',gl:'#3a3a3a',nb:1},{n:'米米',f:1,sk:'#f6cfae',ha:'#6b3a1f',st:'pony'},{n:'阿豪',sk:'#d9a277',ha:'#e0b23c',st:'spike'},{n:'阿美',f:1,sk:'#e3b18a',ha:'#7a2418',st:'curly'},{n:'福伯',sk:'#cf9c74',ha:'#bdbdb8',st:'fade',be:'#cfcfca',gl:'#8a6a2a'},
+  {n:'凱',sk:'#c78a5c',ha:'#e6cf8a',st:'bob',be:'#c9ad63'},{n:'洛可',sk:'#7a4a2e',ha:'#0e0b0a',st:'curly',be:'#120d0b'},{n:'霓虹',f:1,sk:'#f1c6a4',ha:'#19c7d8',st:'bob',gl:'#ff4fa0'},{n:'傑特',sk:'#e8bd98',ha:'#c8322a',st:'spike',be:'#7a241c'},{n:'米拉',f:1,sk:'#9a6442',ha:'#120d0c',st:'pony'},
+  {n:'龍教練',sk:'#e0ae86',ha:'#2a2a2c',st:'fade',be:'#2a2a2c',gl:'#15171b'},{n:'諾娃',f:1,sk:'#eec3a2',ha:'#e8e8f2',st:'bob',vis:'#58d6ff'},{n:'奧比特',sk:'#a87048',ha:'#1a1a22',st:'buzz',vis:'#ffb02e'},{n:'球王',sk:'#e9b48e',ha:'#f2f2ee',st:'spike',vis:'#ff3a3a',be:'#e8e8e2'}];
+export const PLAYABLE=6;
+const v=(x,y,z)=>new V(x,y,z);
+const L1=.285,L2=.255,T1=.435,T2=.425;
+function headGeo(L){const b=new Bag(),h=L.ha,sk=L.sk,f=M(0,0,0,0,PI);const g=sph(1,40,30),P=g.attributes.position,p=v();
+  for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i);let{x,y,z}=p;const d=cl(-y,0,1);x*=.094*(1-.34*d**1.7);const fr=cl(z,0,1);z*=z>0?.104*(1-.10*d):.112*(1-.24*d);if(z>0&&y<-.45)z+=.012*fr*d;y*=y>0?.118:.124;if(fr>.3&&y>-.002&&y<.030)z-=.007*(fr-.3);P.setXYZ(i,x,y,z)}g.computeVertexNormals();b.add(g,sk,f);
+  for(const s of[-1,1]){b.add(sph(.024,12,10),sk,M(s*.093,-.004,-.008,0,s*.35,0,[.45,1.15,.8]).premultiply(f));
+    b.add(sph(.0205,16,12),'#fbfbf9',M(s*.0355,.004,.0835,0,s*.25,0,[.92,.70,.48]).premultiply(f));b.add(sph(.0128,14,10),L.st==='curly'?'#5a3a1c':'#24140c',M(s*.0350,.0045,.0904,0,s*.22,0,[.82,.90,.38]).premultiply(f));b.add(sph(.0040,8,6),'#ffffff',M(s*.0350+.004,.0088,.0945,0,0,0,[1,1,.5]).premultiply(f));
+    b.add(rbox(.040,L.f?.0052:.0085,.010,.0026),L.st==='fade'?'#0c0a0a':h,M(s*.0375,.030,.0935,.1,s*.32,s*.10).premultiply(f))}
+  for(const s of[-1,1]){b.add(rbox(.040,L.f?.0052:.0034,.010,.0017),L.f?'#120c0c':new THREE.Color(sk).multiplyScalar(.45),M(s*.0362,.0175,.0905,.1,s*.27,L.f?s*.16:s*.03).premultiply(f))}
+  b.add(sph(.0145,12,10),sk,M(0,-.024,.104,0,0,0,[.86,1.0,.95]).premultiply(f));b.add(sph(.010,10,8),sk,M(0,-.006,.101,0,0,0,[.7,1.6,.7]).premultiply(f));
+  {const m=new THREE.TorusGeometry(.030,L.f?.0040:.0030,6,14,1.35);m.rotateZ(-PI/2-.675);m.scale(1,.8,1);b.add(m,L.f?'#c14550':'#8c3a32',M(0,-.032,.0875,-.18).premultiply(f))}
+  // 頭髮：髮際線由方向決定
+  const st=L.st,H=sph(1,44,34),K=H.attributes.position;const vol={spike:1.10,pony:1.085,buzz:1.035,curly:1.17,bob:1.13,fade:1.03}[st];
+  for(let i=0;i<K.count;i++){p.fromBufferAttribute(K,i);const az=Math.atan2(p.x,p.z),a=Math.abs(az)/PI;let hl=a<.30?.46+.12*Math.cos(az*3)*(st==='bob'||st==='pony'?-1:0):a<.52?lerp(.46,st==='bob'?-.85:-.12,ss(.30,.40,a)):lerp(st==='bob'?-.85:-.12,st==='bob'?-.95:-.62,ss(.5,.7,a));if(st==='fade'||st==='buzz')hl+=a>.3?.10:.02;if(st==='bob'&&a<.30)hl=.30;const k=ss(hl-.05,hl+.07,p.y),n=st==='curly'?.05*Math.sin(p.x*17)*Math.cos(p.y*15+p.z*13):st==='spike'?.025*Math.sin(az*9)*cl(p.y+.2,0,1):.008*Math.sin(az*22);const r=lerp(.80,vol+n+(st==='spike'?.05*cl(p.y,0,1):0),k);const d=cl(-p.y,0,1);K.setXYZ(i,p.x*r*.0965*(1-(st==='bob'?-.12:.2)*d),p.y*r*(p.y>0?.121:.124),p.z*r*(p.z>0?.108:.114))}
+  H.computeVertexNormals();b.add(H,h,f);
+  if(st==='spike'){for(let i=0;i<20;i++){const a=i*2.4,e=.25+.95*Math.sqrt(i/20),d=v(Math.sin(e)*Math.cos(a),Math.cos(e),Math.sin(e)*Math.sin(a));if(d.y<.42&&d.z>.3)continue;const q=new Q().setFromUnitVectors(v(0,1,0),v(d.x,d.y+.35,d.z+.5).normalize());b.add(new THREE.ConeGeometry(.026,.070,7),h,new THREE.Matrix4().compose(v(d.x*.092,d.y*.122+.004,d.z*.10),q,v(1,1,1)).premultiply(f))}}
+  if(st==='pony'){b.add(loft([[0,.012,.012],[-.03,.030,.026,-.012],[-.12,.036,.030,-.022],[-.21,.026,.022,-.012],[-.27,.006,.006,.004]],14),h,M(0,.075,-.118,.35).premultiply(f));b.add(new THREE.TorusGeometry(.017,.007,8,14),'#ff4d7a',M(0,.070,-.114,1.2).premultiply(f))}
+  if(st==='pony')for(const s of[-1,1])b.add(loft([[.05,.010,.016],[0,.012,.018,.004],[-.06,.010,.013,.010],[-.105,.003,.004,.012]],10),h,M(s*.090,.0,.030,0,0,s*.06).premultiply(f));
+  if(st==='curly')for(let i=0;i<34;i++){const a=i*2.39996,y=1-i/34*1.25,r=Math.sqrt(Math.max(0,1-y*y));const x=r*Math.cos(a),z=r*Math.sin(a);if(z>.45&&y<.42)continue;b.add(sph(.030,8,6),h,M(x*.100,y*.124+.006,z*.108).premultiply(f))}
+  // 眼鏡、護目鏡、鬍子
+  if(L.gl)for(const s of[-1,1]){const g=new THREE.TorusGeometry(.0245,.0028,8,26);g.scale(1.06,.86,1);b.add(g,L.gl,M(s*.0368,.004,.1055,0,s*.24,0).premultiply(f));b.add(rbox(.004,.005,.085,.0018),L.gl,M(s*.080,.010,.062,0,s*.30,0).premultiply(f))}
+  if(L.gl)b.add(rbox(.018,.0045,.004,.0018),L.gl,M(0,.008,.112).premultiply(f));
+  if(L.vis){const g=new THREE.CylinderGeometry(.108,.106,.040,36,1,true,-1.15,2.3);b.add(g,L.vis,M(0,.008,.004).premultiply(f));const h2=new THREE.CylinderGeometry(.1045,.1045,.013,40,1,true);h2.scale(.97,1,1.04);b.add(h2,'#15171b',M(0,.018,0).premultiply(f))}
+  if(L.be){const g=sph(1,36,26),P=g.attributes.position;for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i);const d=cl(-p.y,0,1),a=Math.abs(Math.atan2(p.x,p.z)),k=ss(-.30,-.46,p.y+(a<.5?-.0:.10))*ss(1.75,1.35,a),lip=ss(.26,.16,Math.hypot(p.x*.8,(p.y+.27)*2.2))*(a<.6?1:0),r=lerp(.84,1.055+.012*Math.sin(p.x*60)*Math.cos(p.y*50),k*(1-lip));P.setXYZ(i,p.x*r*.0955*(1-.34*d**1.7),p.y*r*.125,p.z*r*.107*(1-.10*d)+(p.y<-.45?.012*d:0))}g.computeVertexNormals();b.add(g,L.be,f)}
+  if((st==='buzz'||st==='pony'||st==='spike')&&!L.nb&&!L.vis){const t=new THREE.TorusGeometry(1,.055,8,48);const q=st==='buzz'?1:1.03;t.scale(.0945*q,.1085*q,.24);b.add(t,L.band||'#fff',M(0,.056,-.002,PI/2-.10).premultiply(f))}
+  b.add(cyl(.047,.054,.11,18),sk,M(0,-.135,.012));return b}
+export const hand=(sk)=>{const b=new Bag();b.add(rbox(.040,.078,.078,.019),sk,M(0,-.045,0));for(let i=0;i<4;i++){const y=-.017-i*.0195;b.add(rbox(.034,.0185,.036,.009),sk,M(.024,y,-.014+i*.002,0,.5));b.add(rbox(.024,.0185,.042,.009),sk,M(.030,y,.014))}b.add(rbox(.020,.060,.022,.010),sk,M(-.016,-.012,.034,.25,0,-.2));return b};
+export const openHand=sk=>{const b=new Bag();b.add(rbox(.074,.085,.030,.014),sk,M(0,-.045,0));for(let i=0;i<4;i++)b.add(rbox(.0165,.062-Math.abs(i-1.4)*.007,.018,.008),sk,M(-.027+i*.018,-.108,.006,-.35-.08*i));b.add(rbox(.019,.056,.020,.009),sk,M(.044,-.050,.008,0,0,.7));return b};
+export class Man{
+  constructor({look=0,kit=0,name='',hand:hd=1,num=7,pad=null}={}){const L={...LOOKS[look%LOOKS.length]},K=KITS[kit%KITS.length];L.band=K[0]==='#f4f5f7'?K[2]:K[0];this.hd=hd;const G=this.g=new THREE.Group(),sm=this.sm=std({vertexColors:true,roughness:.62,envMapIntensity:.8}),hm=std({vertexColors:true,roughness:.55,envMapIntensity:.8});
+    const jt=canvas(1024,512,(g,w,h)=>{const[a,b,c]=K;g.fillStyle=a;g.fillRect(0,0,w,h);g.fillStyle=c;for(const x of[0,512,1024]){g.beginPath();g.moveTo(x-70,h);g.lineTo(x+70,h);g.lineTo(x+22,0);g.lineTo(x-22,0);g.fill()}g.save();g.globalAlpha=.9;g.strokeStyle=b;g.lineWidth=9;for(const x of[0,512,1024])for(const s of[-1,1]){g.beginPath();g.moveTo(x+s*82,h);g.lineTo(x+s*32,0);g.stroke()}g.restore();for(let i=0;i<6;i++){g.fillStyle=`rgba(0,0,0,${.05+i*.012})`;g.fillRect(0,i*7,w,7)}
+      g.fillStyle=b;g.textAlign='center';g.textBaseline='middle';
+      // u=.75 是後背（+z）、.25 是胸前（-z）
+      g.font=`900 54px "Saira",${FONT}`;g.fillText(name.slice(0,8),768,h-352,210);g.font='900 170px "Saira",sans-serif';g.fillText(num,768,h-210);g.font='900 74px "Saira",sans-serif';g.fillText(num,312,h-262);g.save();g.translate(196,h-280);g.rotate(-.7);g.beginPath();g.ellipse(0,-5,13,15,0,0,7);g.fill();g.fillRect(-3.5,8,7,15);g.restore()},{rep:1});this.jt=jt;
+    const jm=std({map:jt,roughness:.72,envMapIntensity:.6});this.M=[sm,hm,jm];
+    const add=(b,m)=>{const o=b.isMesh?b:b.mesh(m);o.castShadow=true;o.receiveShadow=true;o.matrixAutoUpdate=false;G.add(o);return o};
+    // 軀幹：原點在骨盆，往上 .50 到頸根
+    const fx=L.f?.90:1;this.fx=fx;const tg=loft([[-.050,.150,.100,-.010,2.3],[-.02,.152,.104,-.004,2.3],[.04,.140,.100,0,2.3],[.13,.146,.102,-.004,2.3],[.24,.170,.112,-.010,2.4],[.34,.186,.112,-.006,2.4],[.41,.184,.100,0,2.3],[.455,.150,.082,.004,2.1],[.485,.086,.066,.004,2],[.50,.058,.056,.002,2]].map(r=>[r[0],r[1]*(r[0]>.45?1:fx)*(L.f&&r[0]===.04?.93:1),...r.slice(2)]),40);
+    this.to=add(new THREE.Mesh(tg,jm));const cb=new Bag();cb.add(new THREE.TorusGeometry(.058,.012,8,24),K[1],M(0,.492,.002,PI/2));this.co=add(cb,sm);
+    const pb=new Bag();const sh=K[0]==='#17191f'?'#2a2d36':'#1a1d25';pb.add(loft([[.055,.150,.112,.004,2.3],[-.02,.163,.124,.004,2.4],[-.10,.168,.126,.004,2.5],[-.15,.120,.10,0,2.4]],28),sh);this.pv=add(pb,sm);
+    const leg=()=>{const t=new Bag();t.add(loft([[.03,.088,.092],[-.10,.096,.098],[-.24,.098,.096,0,2.2]],22,false),sh).add(loft([[-.236,.100,.098,0,2.2],[-.250,.100,.098,0,2.2]],22,false),K[0]).add(loft([[-.12,.074,.078],[-.28,.066,.070],[-.40,.053,.056],[-T1,.052,.054]],20),L.sk);const c=new Bag();c.add(sph(.054,16,12),L.sk).add(loft([[0,.050,.053],[-.09,.055,.062,.010],[-.18,.049,.054,.010],[-.30,.036,.039,.003],[-.40,.034,.037]],20),L.sk).add(loft([[-.265,.042,.045,.002],[-.275,.043,.046],[-.42,.041,.045]],18),'#f4f4f2').add(loft([[-.285,.0445,.0475,.002],[-.30,.0445,.0475]],18,false),K[0]);
+      const s=new Bag();s.add(loft([[0,.036,.075,-.028,2.3],[.022,.043,.128,-.050,2.6],[.045,.041,.118,-.045,2.5],[.070,.037,.085,-.022,2.2],[.098,.035,.048,.004,2]],24),K[0]==='#f4f5f7'?'#e9ecf2':'#f3f4f6').add(loft([[-.004,.041,.120,-.050,2.6],[.016,.045,.133,-.052,2.7]],24),K[2]).add(rbox(.075,.012,.05,.005),K[0],M(0,.058,-.085,.38)).add(rbox(.072,.010,.03,.005),'#23262e',M(0,.072,-.045,.42));return[add(t,sm),add(c,sm),add(s,hm)]};
+    this.legs=[leg(),leg()];
+    const arm=()=>{const u=new Bag();u.add(sph(.0635,18,14),K[0]).add(loft([[.0,.062,.064],[-.08,.062,.064],[-.155,.066,.068]],20,false),K[0]).add(loft([[-.140,.067,.069],[-.158,.067,.069]],20,false),K[1]).add(loft([[-.10,.043,.046],[-.20,.041,.043],[-L1,.036,.037]],18),L.sk);const f=new Bag();f.add(sph(.037,14,10),L.sk).add(loft([[0,.036,.037],[-.07,.039,.040],[-.17,.030,.029],[-L2,.026,.024]],18),L.sk).add(loft([[-.175,.0345,.0335],[-.225,.0335,.032]],18,false),K[0]);return[add(u,sm),add(f,sm)]};
+    this.arms=[arm(),arm()];this.hR=add(hand(L.sk),sm);this.hL=add(openHand(L.sk),sm);this.he=add(headGeo(L),hm);
+    this.pad=makePaddle(pad||undefined);this.pad.matrixAutoUpdate=false;G.add(this.pad);
+    // 狀態
+    this.feet=[-1,1].map(s=>({x:s*.27,z:s*.08,tx:0,tz:0,k:1,s}));this.x=0;this.z=0;this.hp=v(hd*.2,1.0,-.42);this.tip=v(0,.6,-.8);this.nr=v(-1,0,0);this.yaw=0;this.lean=.34;this.hy=.80;this.mood=0;this.moT=9;this.swT=9;this.t=Math.random()*9;this.lk=v(0,.8,-2);this.lh=v(-hd*.24,1.0,-.34);this.m4=new THREE.Matrix4()}
+  bone(o,a,b,h){const y=v().subVectors(a,b).normalize(),z=h.clone().addScaledVector(y,-h.dot(y)).normalize(),x=v().crossVectors(y,z);o.matrix.makeBasis(x,y,z).setPosition(a);o.matrixWorldNeedsUpdate=true}
+  ik(s,t,l1,l2,pole){const d=t.clone().sub(s),D=Math.min(d.length(),(l1+l2)*.9985);if(D<1e-4)return s.clone();d.normalize();const e=s.clone();const tt=s.clone().addScaledVector(d,D);t.copy(tt);const a=(l1*l1-l2*l2+D*D)/(2*D),h=Math.sqrt(Math.max(0,l1*l1-a*a)),p=pole.clone().addScaledVector(d,-pole.dot(d)).normalize();return e.addScaledVector(d,a).addScaledVector(p,h)}
+  // s：{x,z 站位(本地座標), v 速度, tau 距離預計擊球的秒數(負=還沒到), c 擊球點(本地), fh, sw 是否真的揮了, up, pw, serve 拋球中的球, look 看哪裡, q 手機姿態}
+  update(dt,s){const H=this.hd,F=s.fh?1:-1;this.t+=dt;this.moT+=dt;this.x=s.x;this.z=s.z;
+    // 站姿
+    const act=s.tau!=null&&s.tau>-.75&&s.tau<.5,cheer=this.mood&&this.moT<2.6,w=(n,r)=>1-Math.exp(-dt*r);
+    const crouch=cheer?(this.mood>0?.90:.87):act?.775:s.idle?.86:.805;this.hy+=(crouch-this.hy)*w(0,7);const bob=.012*Math.sin(this.t*(act?9:3.2))+(cheer&&this.mood>0?.07*Math.abs(Math.sin(this.moT*7))*ss(2.4,1.6,this.moT):0);
+    // 腳步
+    for(const f of this.feet){const dx=this.x+f.s*(act?.31:.25)+cl(s.v*.10,-.16,.16),dz=this.z+(f.s*H>0?.10:-.10)+.04;if(f.k>=1){const o=this.feet[f.s>0?0:1],e=Math.hypot(dx-f.x,dz-f.z);if(o.k>=.6&&e>(act?.10:.13)){f.k=0;f.sx=f.x;f.sz=f.z;f.d=cl(.10+e*.18,.11,.22)}}if(f.k<1){f.k=Math.min(1,f.k+dt/f.d);const q=ss(0,1,f.k);f.x=lerp(f.sx,dx,q);f.z=lerp(f.sz,dz,q);f.y=Math.sin(PI*f.k)*.055}else f.y=0}
+    // 揮拍關鍵姿勢
+    const R0={h:v(H*.20,1.02+.02*Math.sin(this.t*2.1),-.44),t:v(-H*.25,.62,-.75),n:v(-H,.05,.2),y:0,le:.34};let hp=R0.h,tip=R0.t,nr=R0.n,yaw=0,le=R0.le,fast=11;
+    if(s.idle&&!s.serve){hp=v(H*.27,.86,-.20);tip=v(H*.1,-.35,-.9);nr=v(-H,0,0);le=.10}
+    if(s.serve){const b=s.serve;hp=v(H*.30,.98,-.10);tip=v(H*.75,.25,-.45);nr=v(-.35*H,.2,-.9);yaw=-H*.45;le=.40}
+    if(act){const u=cl(s.up??.4,-1,1),pw=s.pw??.3,c=s.c?v(s.c.x-this.x,s.c.y,s.c.z-this.z):v(F*H*.34,1.0,-.24);const ct=F>0?v(H*.72,.22,-.42):v(-H*.70,.30,-.40),cn=v(0,u<-.2?.38:-.18,-1).multiplyScalar(F);ct.normalize();
+      const C_=c.clone().addScaledVector(ct,-.085),B_=F>0?v(H*(.50+.14*pw),lerp(1.05,.80,cl(u+.3,0,1)),.10+.12*pw):v(-H*.06,lerp(1.12,.84,cl(u+.3,0,1)),-.14),W_=F>0?v(-H*(.10+.12*pw),lerp(.92,1.40,cl(u+.5,0,1)),-.50):v(H*(.42+.12*pw),lerp(.92,1.36,cl(u+.5,0,1)),-.50);
+      const bt=F>0?v(H*.95,-.12,.35):v(-H*.75,-.05,.1),bn=F>0?v(-.2*H,-.45,-.9):v(H*.3,.5,.85),wt=F>0?v(-H*.35,.75,-.35):v(H*.75,.55,-.30),wn=F>0?v(-H*.75,-.55,-.4):v(-H*.2,.45,.85);
+      const T=s.tau,a=ss(-.60,-.16,T),b=T<0?ss(-.13,0,T):1,e=ss(0,.17,T),r=ss(.22,.46,T);const go=s.sw?1:0;
+      hp=R0.h.clone().lerp(B_,a);tip=R0.t.clone().lerp(bt,a);nr=R0.n.clone().lerp(bn,a);yaw=-H*F*(F>0?.62:.40)*a;
+      if(go){hp.lerp(C_,b*b);tip.lerp(ct,b);nr.lerp(cn,b);yaw=lerp(yaw,H*F*.05,b);hp.lerp(W_,e);tip.lerp(wt,e);nr.lerp(wn,e);yaw=lerp(yaw,H*F*.55,e);fast=T>-.14&&T<.2?60:18}
+      hp.lerp(R0.h,r);tip.lerp(R0.t,r);nr.lerp(R0.n,r);yaw*=1-r;le=.36+.10*pw}
+    let lh=v(-H*.25,1.0,-.36);if(act)lh=v(-H*(.30+.1*F),1.06,-.30);if(s.idle&&!s.serve)lh=v(-H*.27,.80,-.08);if(s.serve)lh=v(s.serve.hx-this.x,s.serve.hy-.055,s.serve.hz-this.z);
+    if(cheer){const k=ss(0,.22,this.moT)*ss(2.6,2.0,this.moT);if(this.mood>0){lh.lerp(v(-H*.26,1.62,-.18),k);hp=hp.clone().lerp(v(H*.30,1.50,-.18),k);tip=tip.clone().lerp(v(0,1,.1),k);le=lerp(le,-.05,k)}else{lh.lerp(v(-H*.30,.80,0),k);hp=hp.clone().lerp(v(H*.30,.78,0),k);tip=tip.clone().lerp(v(0,-.9,-.3),k);le=lerp(le,.48,k)}}
+    this.hp.lerp(hp,w(0,fast));this.tip.lerp(tip,w(0,fast)).normalize();this.nr.lerp(nr,w(0,fast));this.yaw+=(yaw-this.yaw)*w(0,fast>20?30:10);this.lean+=(le-this.lean)*w(0,8);this.lh.lerp(lh,w(0,s.serve?40:10));
+    // 組骨架
+    const hipY=this.hy+bob,tq=new Q().setFromEuler(new THREE.Euler(-this.lean,this.yaw,cl(-s.v*.035,-.12,.12),'YXZ')),pq=new Q().setFromEuler(new THREE.Euler(-this.lean*.35,this.yaw*.35,0,'YXZ')),hip=v(this.x,hipY,this.z+.10+this.lean*.20);const at=(p,q,o)=>p.applyQuaternion(q).add(o);
+    this.to.matrix.compose(hip,tq,v(1,1,1));this.co.matrix.copy(this.to.matrix);this.pv.matrix.compose(hip,pq,v(1,1,1));
+    this.legs.forEach((l,i)=>{const s_=i?1:-1,f=this.feet[i],a=at(v(s_*.092,-.06,0),pq,hip),k=v(f.x,f.y+.085,f.z+.02),n=this.ik(a,k,T1,T2,v(s_*.28,0,-1)),fw=v(s_*.12,0,-1);const bk=v(0,0,1);this.bone(l[0],a,n,bk);this.bone(l[1],n,k,bk);const st=f.k<1?Math.sin(PI*f.k)*.35:0;l[2].matrix.compose(v(k.x,k.y-.085,k.z-.0),new Q().setFromEuler(new THREE.Euler(-st*.5,-s_*.18,0,'YXZ')),v(1,1,1))});
+    const neck=at(v(0,.50,.0),tq,hip);const eye=neck.clone().add(v(0,.13,0)),d=(s.look?v(s.look.x,s.look.y,s.look.z):v(0,.9,-2)).sub(eye);this.lk.lerp(d.normalize(),w(0,14));const hy=cl(Math.atan2(-this.lk.x,-this.lk.z),-1.1,1.1),hx=cl(Math.asin(cl(this.lk.y,-1,1)),-.7,.5)-(cheer&&this.mood<0?.4:0);this.he.matrix.compose(neck.clone().add(v(0,.142,-.030-.03*Math.sin(this.lean))),new Q().setFromEuler(new THREE.Euler(hx*.85,hy,0,'YXZ')),v(1.09,1.09,1.09));
+    const O=v(this.x,0,this.z);[-1,1].forEach((s_,i)=>{const sh=at(v(s_*.190*this.fx,.405,.0),tq,hip),pw=s_===H,t=(pw?this.hp:this.lh).clone().add(O);let wr;if(pw){const y=this.tip.clone().normalize(),z=this.nr.clone().addScaledVector(y,-this.nr.dot(y)).normalize(),x=v().crossVectors(y,z);const m=this.m4.makeBasis(x,y,z);if(s.q&&!act&&!s.serve&&!cheer){const q0=new Q().setFromRotationMatrix(m),q1=new Q(...s.q);q0.slerp(q1,.75);m.makeRotationFromQuaternion(q0)}m.setPosition(t);this.pad.matrix.copy(m);this.pad.matrixWorldNeedsUpdate=true;
+          wr=t.clone().add(v(0,-.055,.0).applyMatrix4(new THREE.Matrix4().extractRotation(m))).add(v(0,-.01,.045));const w0=wr.clone(),el=this.ik(sh,wr,L1,L2,v(s_*.55,-1,.35));const sl=wr.clone().sub(w0);if(sl.lengthSq()>1e-8){t.add(sl);m.setPosition(t);this.pad.matrix.copy(m)}this.hR.matrix.copy(m);this.bone(this.arms[i][0],sh,el,v(0,0,1));this.bone(this.arms[i][1],el,wr,v(0,0,1))}
+      else{const el=this.ik(sh,t,L1,L2,v(s_*.7,-1,.2));this.bone(this.arms[i][0],sh,el,v(0,0,1));this.bone(this.arms[i][1],el,t,v(0,0,1));const palm=s.serve||cheer?v(0,-1,0):v(0,-.6,-.8);if(s.serve){const y=v(0,0,1),z=v(0,1,0),x=v().crossVectors(y,z);this.hL.matrix.makeBasis(x,y,z).setPosition(t.clone().add(v(0,-.01,.05)))}else this.bone(this.hL,t,t.clone().add(t.clone().sub(el).normalize().add(v(0,-.25,-.2))),v(0,.4,.6))}});
+    for(const o of this.g.children)o.matrixWorldNeedsUpdate=true}
+  react(win){this.mood=win?1:-1;this.moT=0}
+  dispose(){this.g.traverse(o=>{o.geometry?.dispose();if(o.material)for(const m of[].concat(o.material))m.dispose()});this.jt.dispose()}
+}
