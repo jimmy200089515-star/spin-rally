@@ -7,6 +7,7 @@ if(hashCode()||location.hash==='#pad')import('./pad.js').then(m=>m.startPad(()=>
 async function boot(){
   const[{World},{Golfer},{GolfSound}]=await Promise.all([import('./world.js'),import('./golfer.js'),import('./sound.js')]);
   const THREE=await import('three'),W=new World($('#c')),S=new GolfSound(),COL=['#ffd21f','#3aa0ff','#ff6a4d','#c58bff','#ffffff'];wake();
+  import('../../js/man.js').then(m=>m.preload([0,1,2,3,5],1)).catch(()=>{});
   const O=JSON.parse(ls('golf.opt')||'{"n":1,"h":3,"e":1,"b":-1}');let G=null,ph='menu',T=0,sw=null,lu=0,lt=0,lv=null,M=null,acc=0,tint=0,u=0,rest=null,last=now(),bt=0,bird=4,pw=0,cut=0,left=[0,0,0,0];
   const host=window.host=new Host({game:'golf',max:4});
   $('#mPair').append(pairPanel(host,{title:'手機當球桿',how:'用另一支手機的相機掃描',onPad:()=>{location.hash='pad';location.reload()},padText:'這台當球桿'}));

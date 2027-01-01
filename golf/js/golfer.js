@@ -1,7 +1,6 @@
 // 球員：沿用桌球的身體，換成高爾夫的站姿與揮桿。u：1 上桿頂點、0 觸球、-1 收桿
 import*as THREE from'three';import{Man}from'../../js/man.js';import{Bag,M,V,Q,PI,cl,lerp,ss,cyl,rbox,sph,loft,std}from'../../js/gfx.js';
 const v=(x,y,z)=>new V(x,y,z),X=v(1,0,0);
-const L1=.285,L2=.255,T1=.435,T2=.425;
 function clubMesh(c){const g=new THREE.Group(),st=std({color:'#d5d9de',roughness:.22,metalness:1}),bk=std({color:'#15171a',roughness:.85});const add=(a,m,x)=>{const o=new THREE.Mesh(a,m);if(x)o.applyMatrix4(x);o.castShadow=true;g.add(o);return o};const L=c.len;
   add(cyl(.0125,.0095,.27,12),bk,M(0,.005,0,PI));add(cyl(.0062,.0045,L-.14,10),c.k==='wood'?std({color:'#1d2127',roughness:.35,metalness:.4}):st,M(0,.13+(L-.14)/2-.01,0,PI));
   // x 朝目標（桿面方向），z 朝外側
@@ -16,15 +15,15 @@ export class Golfer extends Man{
   reach(c=this.c){return Math.sqrt(Math.max(.05,c.len**2-.78**2))+(c.k==='putt'?.24:.31)}
   // mode: swing 揮桿、stand 站著等、joy 開心、sad 可惜
   pose(dt,{u=0,mode='swing',target=null}={}){const c=this.c,putt=c.k==='putt';this.t+=dt;const w=r=>1-Math.exp(-dt*r),T=this.t;if(mode!==this.md){this.md=mode;this.mt=0}this.mt+=dt;
-    const at=(p,q,o)=>p.applyQuaternion(q).add(o);const b=cl(u,0,1.1),f=cl(-u,0,1),amp=putt?.34:1;
+    const R_=this.rig,J=R_.J,[L1,L2,T1,T2]=R_.L;const at=(p,q,o)=>p.applyQuaternion(q).add(o);const b=cl(u,0,1.1),f=cl(-u,0,1),amp=putt?.34:1;
     // 手的角度與手腕
-    const ph=(u>=0?b*2.15:-f*2.15)*amp,ps=putt?0:(u>=0?ss(.10,.85,b)*1.62:-ss(.12,.95,f)*1.75),lean=(putt?.56:.47)*(1-f*.72)+.02*Math.sin(T*1.4),hy=(putt?.845:.825)+f*.045-.02*b;
+    const ph=(u>=0?b*2.15:-f*2.15)*amp,ps=putt?0:(u>=0?ss(.10,.85,b)*1.62:-ss(.12,.95,f)*1.75),lean=(putt?.56:.47)*(1-f*.72)+.02*Math.sin(T*1.4),hy=((putt?.845:.825)+f*.045-.02*b)*R_.k;
     const yaw=(u>=0?-b*1.42:f*1.50)*(putt?.30:1),hx=putt?0:b*.035-f*.11;
     let hip=v(hx,hy,.13-.05*f),tq=new Q().setFromAxisAngle(X,-lean).multiply(new Q().setFromAxisAngle(v(0,1,0),yaw)),pq=new Q().setFromAxisAngle(X,-lean*.35).multiply(new Q().setFromAxisAngle(v(0,1,0),yaw*(u>=0?.42:.78)));
-    const rest=mode!=='swing';if(rest){const j=mode==='joy'?Math.abs(Math.sin(this.mt*6.5))*.10*ss(2.6,1.6,this.mt):0;hip=v(0,.868+j,.02);tq=new Q().setFromEuler(new THREE.Euler(mode==='sad'?-.20:-.03,Math.sin(T*.5)*.06,0,'YXZ'));pq=new Q().setFromAxisAngle(v(0,1,0),0)}
-    this.to.matrix.compose(hip,tq,v(1,1,1));this.co.matrix.copy(this.to.matrix);this.pv.matrix.compose(hip,pq,v(1,1,1));
+    const rest=mode!=='swing';if(rest){const j=mode==='joy'?Math.abs(Math.sin(this.mt*6.5))*.10*ss(2.6,1.6,this.mt):0;hip=v(0,.868*R_.k+j,.02);tq=new Q().setFromEuler(new THREE.Euler(mode==='sad'?-.20:-.03,Math.sin(T*.5)*.06,0,'YXZ'));pq=new Q().setFromAxisAngle(v(0,1,0),0)}
+    this.to.matrix.compose(hip,tq,v(1,1,1));this.pv.matrix.compose(hip,pq,v(1,1,1));
     // 腳：收桿時右腳跟抬起
-    const sw=rest?.13:putt?.15:lerp(.17,.235,cl((c.len-.88)/.24,0,1));this.legs.forEach((l,i)=>{const s=i?1:-1,up=!rest&&!putt&&s>0?ss(.25,1,f):0,fx=s*sw-up*.05,tl=up*.95,fy=up*.075,a=at(v(s*.092,-.06,0),pq,hip),k=v(fx,fy+.085,.03-up*.06),n=this.ik(a,k,T1,T2,v(s*.12-up*.9,0,-1)),bk=v(0,0,1);this.bone(l[0],a,n,bk);this.bone(l[1],n,k,bk);l[2].matrix.compose(v(k.x,k.y-.085,k.z),new Q().setFromEuler(new THREE.Euler(-tl,-s*.22+up*.9,0,'YXZ')),v(1,1,1))});
+    const sw=rest?.13:putt?.15:lerp(.17,.235,cl((c.len-.88)/.24,0,1));this.legs.forEach((l,i)=>{const s=i?1:-1,up=!rest&&!putt&&s>0?ss(.25,1,f):0,fx=s*sw-up*.05,tl=up*.95,fy=up*.075,a=at(this.hipj(i),pq,hip),k=v(fx,fy+R_.ank,.03-up*.06),n=this.ik(a,k,T1,T2,v(s*.12-up*.9,0,-1)),bk=v(0,0,1);this.bone(l[0],a,n,bk);this.bone(l[1],n,k,bk);l[2].matrix.compose(k,new Q().setFromEuler(new THREE.Euler(-tl,-s*.22+up*.9,0,'YXZ')),v(1,1,1))});
     // 球桿與雙手
     const R=this.reach(c),C=v(0,hy+(putt?.395:.395),-.055),h0=v(0,.775,putt?-.27:-.335),wv=h0.clone().sub(C),r=wv.length()*(1-.13*ss(.5,1,Math.abs(u))*(putt?0:1));wv.normalize();const s0=v(0,-.775,-(R+h0.z)).normalize();
     const A=ph+ps;let hp=C.clone().addScaledVector(wv,r*Math.cos(ph)).addScaledVector(X,r*Math.sin(ph)),d=s0.clone().multiplyScalar(Math.cos(A)).addScaledVector(X,Math.sin(A)),tn=s0.clone().multiplyScalar(Math.sin(A)).addScaledVector(X,-Math.cos(A));
@@ -32,12 +31,11 @@ export class Golfer extends Man{
     if(rest){hp=v(.20,.90,-.24);d=v(.10,-.96,-.22).normalize();tn=v(-1,-.1,0);if(mode==='joy'){const k=ss(0,.25,this.mt)*ss(2.8,2.2,this.mt);hp.lerp(v(.30,1.62,-.14),k);d.lerp(v(-.25,.95,.1),k).normalize()}}
     if(!this.hpS){this.hpS=hp.clone();this.dS=d.clone();this.tS=tn.clone()}const sm=rest||this.bl<1?w(9):1;this.bl=rest?0:Math.min(1,(this.bl||0)+dt*2.2);const km=Math.max(sm,rest?0:this.bl**3);this.hpS.lerp(hp,km);this.dS.lerp(d,km).normalize();this.tS.lerp(tn,km);
     const y=this.dS.clone(),x=this.tS.clone().addScaledVector(y,-this.tS.dot(y)).normalize(),z=v().crossVectors(x,y),m=new THREE.Matrix4().makeBasis(x,y,z);this.cm.matrix.copy(m).setPosition(this.hpS);
-    // 右手在下、左手在上
-    [-1,1].forEach((s,i)=>{const sh=at(v(s*.190*this.fx,.405,0),tq,hip),low=s>0;let g=this.hpS.clone().addScaledVector(y,low?.055:-.035);let free=rest&&!low;if(free){g=mode==='joy'?v(-.42,1.74+.06*Math.sin(this.mt*9),-.10).lerp(v(-.25,.82,-.06),1-ss(0,.25,this.mt)*ss(2.8,2.2,this.mt)):v(-.25,.82,-.06+.01*Math.sin(T))}
-      const wr=g.clone().addScaledVector(y,free?0:-.045).add(free?v(0,0,0):x.clone().multiplyScalar(low?-.018:.012));const e=this.ik(sh,wr,L1,L2,rest?v(s*.6,-1,.5):v(s*(.55-.3*Math.abs(u)),-1,.30));this.bone(this.arms[i][0],sh,e,v(0,0,1));this.bone(this.arms[i][1],e,wr,v(0,0,1));
-      const o=low?this.hR:this.hL;if(free){const yy=e.clone().sub(wr).normalize(),zz=v(0,0,1).addScaledVector(yy,-yy.z).normalize(),xx=v().crossVectors(yy,zz);o.matrix.makeBasis(xx.negate(),yy,zz).setPosition(wr)}else{const mm=new THREE.Matrix4().makeBasis(low?z.clone().negate():z.clone(),y,low?x:x).setPosition(g);o.matrix.copy(mm)}});
+    // 右手在下、左手在上，掌心夾著握把（右手掌心朝目標、左手掌心背對目標）
+    const hm=[null,null];[-1,1].forEach((s,i)=>{const sh=at(this.shoulder(i),tq,hip),low=s>0;if(rest&&!low){const g=mode==='joy'?v(-.42,1.74+.06*Math.sin(this.mt*9),-.10).lerp(v(-.27,.84,-.04),1-ss(0,.25,this.mt)*ss(2.8,2.2,this.mt)):v(-.27,.84,-.04+.01*Math.sin(T)),e=this.ik(sh,g,L1,L2,v(s*.5,-1,.6));this.bone(this.arms[i][0],sh,e,v(0,0,1));this.bone(this.arms[i][1],e,g,v(0,0,1));return}
+      const zz=low?x.clone():x.clone().negate(),G=this.HM[i].makeBasis(v().crossVectors(y,zz),y,zz).setPosition(this.hpS.clone().addScaledVector(y,low?.092:.006)).multiply(this.HG[i]);const wr=J[low?'R_Hand':'L_Hand'].clone().applyMatrix4(G),w0=wr.clone();const e=this.ik(sh,wr,L1,L2,rest?v(s*.6,-1,.5):v(s*(.55-.3*Math.abs(u)),-1,.30));G.elements[12]+=wr.x-w0.x;G.elements[13]+=wr.y-w0.y;G.elements[14]+=wr.z-w0.z;hm[i]=G;this.bone(this.arms[i][0],sh,e,v(0,0,1));this.bone(this.arms[i][1],e,wr,v(0,0,1))});
     // 頭：觸球後才抬頭看球
-    const neck=at(v(0,.50,0),tq,hip),eye=neck.clone().add(v(0,.13,0)),lk=target?target.clone():rest?v(-1.5,1.35,-1.6):v(0,0,-R);if(!rest&&u<-.25&&!putt)lk.copy(v(-6,1.9+f,-.6));this.lk.lerp(lk.sub(eye).normalize(),w(u<0?9:14)).normalize();const hY=cl(Math.atan2(-this.lk.x,-this.lk.z),-1.5,1.5),hX=cl(Math.asin(cl(this.lk.y,-1,1)),rest?-.5:-.80,.5)-(mode==='sad'?.3:0);
-    const hq=new Q().setFromEuler(new THREE.Euler(hX*.86,hY,0,'YXZ'));this.he.matrix.compose(neck.clone().add(v(0,.147,-.020).applyQuaternion(hq)),hq,v(1.06,1.06,1.06));this.rig.fix([this.hL.matrix,this.hR.matrix,'x','x']);
+    const neck=at(J.Neck.clone(),tq,hip),eye=neck.clone().add(v(0,.15,0)),lk=target?target.clone():rest?v(-1.5,1.35,-1.6):v(0,0,-R);if(!rest&&u<-.25&&!putt)lk.copy(v(-6,1.9+f,-.6));this.lk.lerp(lk.sub(eye).normalize(),w(u<0?9:14)).normalize();const hY=cl(Math.atan2(-this.lk.x,-this.lk.z),yaw-1.35,yaw+1.35),hX=cl(Math.asin(cl(this.lk.y,-1,1)),rest?-.5:-.95,.5)-(mode==='sad'?.3:0);
+    this.head(neck,tq,new Q().setFromEuler(new THREE.Euler(hX*.86,hY,0,'YXZ')));R_.fix(hm);this.face(dt,[0,mode==='joy'?1:0,mode==='joy'?.4:0,rest?0:.8,mode==='sad'?1:0]);
     for(const o of this.g.children)o.matrixWorldNeedsUpdate=true}
 }
