@@ -58,7 +58,7 @@ async function boot(){
   $('#mSet').onsubmit=e=>{e.preventDefault();start()};$('#kGo').onclick=()=>{S.wake();go()};$('#kEnd').onclick=menu;$('#tMenu').onclick=menu;const snd=()=>$('#tSnd').textContent=S.on?'聲音開':'聲音關';$('#tSnd').onclick=()=>{S.mute(S.on);ls('golf.mute',S.on?'0':'1');snd()};if(ls('golf.mute')==='1')S.on=false;snd();
   addEventListener('resize',()=>{W.size();map()});
   W.load(new Hole(HOLES[2],2));$('#menu').hidden=false;host.start();
-  const Qy=new Quality(l=>W.quality(l));let mt=0,fx=0,fz=0;window.__g={get ph(){return ph},get G(){return G},swing,W,men,S,go};
+  const Qy=new Quality(l=>W.quality(l));let mt=0,fx=0,fz=0,hero=0;window.__g={get ph(){return ph},get G(){return G},swing,W,men,S,go};
   function step(dt){T+=dt;const p=G?.cur;bird-=dt;if(bird<0){S.birds();bird=5+Math.random()*9}
     if(ph==='menu'){const k=(T%46)/46;W.camera({m:'tour',u:k<.5?k*2:2-k*2,x:0,y:0,z:0,a:0,cut:T<.1},dt);fx=W.cp.x;fz=W.cp.z;return}
     if(ph==='tour'){const L=4.6;W.camera({m:'tour',u:cl(T/L,0,1),x:0,y:0,z:0,a:0,cut:T<.05},dt);fx=W.cp.x;fz=W.cp.z;if(T>L+.2){turn()}return}
@@ -69,11 +69,13 @@ async function boot(){
       else u+=((lv??0)-u)*(1-Math.exp(-dt*(lv==null?7:40)));
       if(ph==='aim'){if(p.bot&&!sw){bt-=dt;if(bt<=0){const b=bot(G,p.lv);swing(b.p,b.f,1)}}const d=G.toPin();W.camera({m:G.putt?'putt':'aim',x:p.x,y:W.y(p.x,p.z),z:p.z,a:G.a,d,slope:cl((G.H.h(...G.tgt)-G.H.h(p.x,p.z))/Math.max(8,d),-.20,.04)*.7,cut},dt);cut=0;W.setBall(p.x,G.H.h(p.x,p.z)+.0214,p.z,0,.01);fx=p.x;fz=p.z}}
     if(ph==='fly'){const b=G.ball,sp=Math.hypot(b.vx,b.vy,b.vz),tk=b.st==='roll'&&b.t>5?1.7:1;acc=Math.min(.1,acc+dt*tk);while(acc>=DT&&(b.st==='air'||b.st==='roll')){b.step(DT,G.putt?[0,0]:G.W,ev);acc-=DT}W.setBall(b.x,b.y,b.z,sp,dt,b.vx,b.vz);W.tracePush(W.ball.position.x,W.ball.position.y,W.ball.position.z);u=Math.max(-1*(G.putt?Math.max(.5,sw.p):.45+.55*sw.p),-T*(G.putt?2.4:3.4));const a=Math.hypot(b.vx,b.vz)>1&&!G.near?Math.atan2(b.vx,-b.vz):G.a;W.camera({m:'fly',x:b.x,y:W.ball.position.y,z:b.z,a,sp,t:T,near:G.near},dt);fx=b.x;fz=b.z;if((mt-=dt)<0){mt=.12;map();const d=Math.hypot(b.x-G.H.pin[0],b.z-G.H.pin[1]);$('#hD').textContent=d<20?d.toFixed(1):Math.round(d)}if(b.st!=='air'&&b.st!=='roll')settle()}
-    else if(ph==='rest'){const b=G.ball;W.camera({m:'rest',x:b.x,y:Math.max(W.y(b.x,b.z),G.H.wl),z:b.z,a:G.a,near:G.near},dt);fx=b.x;fz=b.z;if(T>(rest.name?2.6:G.near?1.1:1.7))after()}
+    else if(ph==='rest'&&rest.name&&!rest.out&&T>1.15){const q=m.root.position;if(!hero)cut=1;hero=1;W.camera({m:'hero',x:q.x,y:q.y,z:q.z,a:m.root.rotation.y*-1+Math.PI,side:m.left?1:-1,t:T-1.15,cut},dt);cut=0;fx=q.x;fz=q.z}
+    else if(ph==='rest'){const b=G.ball;hero=0;W.camera({m:'rest',x:b.x,y:Math.max(W.y(b.x,b.z),G.H.wl),z:b.z,a:G.a,near:G.near},dt);fx=b.x;fz=b.z;if(!rest.name&&T>(G.near?1.1:1.7))after()}
+    if(ph==='rest'&&rest.name&&T>(rest.out?2.6:4.1)){hero=0;after()}
     if(m&&(ph==='aim'||ph==='fly'||ph==='rest')){m.pose(dt,{u:Math.max(-1,u),mode:ph==='rest'&&m.md2||'swing'});if(ph==='aim')m.md2=null}
     if(ph==='aim'||ph==='fly'||ph==='rest')$('#bFill').style.width=Math.min(100,pw*100/1.1)+'%';
     marks.forEach((k,i)=>{const q=G.P.find(q=>q.col===COL[i]),on=q&&q!==G.cur&&!q.done&&!q.tee;k.visible=!!on;if(on){const y=W.y(q.x,q.z),d=Math.hypot(W.cp.x-q.x,W.cp.z-q.z),s=Math.max(.027,d*.0022);k.position.set(q.x,y+s,q.z);k.scale.setScalar(s)}})}
-  let lf=now();function loop(){requestAnimationFrame(loop);const n=now(),dt=Math.min(.05,n-lf);lf=n;step(dt);W.frame(dt,{x:fx,z:fz,wind:G?G.W:[2,1],hideMark:ph==='menu'});Qy.tick((n-last)*1000);last=n}loop();
+  let lf=now();function loop(){requestAnimationFrame(loop);const n=now(),dt=Math.min(.05,n-lf);lf=n;step(ph==='fly'&&T<.075&&sw?.p>.8&&!G.putt?dt*.28:dt);W.frame(dt,{x:fx,z:fz,cine:!!hero,wind:G?G.W:[2,1],hideMark:ph==='menu'});Qy.tick((n-last)*1000);last=n}loop();
   // 背景分頁時照樣推進，不然手機會卡住
   setInterval(()=>{if(document.hidden&&ph!=='menu'){const n=now();while(n-lf>.016&&lf<n){step(Math.min(.05,n-lf));lf+=.05}lf=n}},250);
 }

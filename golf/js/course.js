@@ -26,8 +26,10 @@ export class Hole{
   dB(x,z){let m=1e9;for(const b of this.bunk){const e=ell(x,z,b);if(e<m)m=e}return m<20?Math.max(m+noise(x*.35+this.seed,z*.35)*.55,2-this.dG(x,z)):m}
   dW(x,z){let m=1e9;for(const l of this.lake){const e=ell(x,z,l);if(e<m)m=e}if(this.isle)m=Math.max(m,this.isle-this.dG(x,z));if(this.sea){const c=poly(this.sea,z);m=Math.min(m,(c-x)*.9)}return m<40?m+noise(x*.06+3,z*.06+this.seed)*(this.creek&&m<14?1.2:2.6):m}
   dT(x,z){return Math.max(Math.abs(x)-4.2,Math.abs(z)-5.5)}
+  // 發球台到球道起點之間不要隆起來擋住視線
+  lane(x,z){if(z<this.path[0][1]-30)return 1;const[ax,az]=this.path[0],k=cl((x*ax+z*az)/(ax*ax+az*az));return lerp(ss(14,52,Math.hypot(x-ax*k,z-az*k)),1,ss(ax&&az?az:az,az-30,z))}
   h(x,z){const f=this.dF(x,z),g=this.dG(x,z),w=this.dW(x,z),t=this.dT(x,z),s=this.seed;const rough=ss(0,34,f);
-    let y=this.el(z)+noise(x*.021+s,z*.021)*lerp(.9,3.4,rough)+noise(x*.06+s,z*.06+4)*lerp(.18,.7,rough)+Math.max(0,f-22)*.085*(this.sea&&x>0?.1:1);
+    let y=this.el(z)+noise(x*.021+s,z*.021)*lerp(.9,3.4,rough)+noise(x*.06+s,z*.06+4)*lerp(.18,.7,rough)+(f>22?(f-22)*.085*(this.sea&&x>0?.1:1)*this.lane(x,z):0);
     if(w<60){const wl=this.wl,hi=this.sea&&x>0?Math.max(y,wl+2.2):Math.max(y,wl+.5);y=w<0?wl-.25-Math.min(3,-w*.34):lerp(wl+.05,hi,ss(0,this.sea?9:13,w))}else y=Math.max(y,this.wl+.6);
     if(g<18){const[cx,cz,,,,tx,tz]=this.green,p=this.gh-(x-cx)*tx*1.6+(z-cz)*-tz*1.6+noise(x*.13+s,z*.13)*.10+noise(x*.055,z*.055+s)*.22;y=lerp(p,y,ss(.5,this.isle?7:17,g))}
     if(t<9)y=lerp(this.el(0)+.35,y,ss(0,9,t));
