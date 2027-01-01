@@ -1,5 +1,5 @@
 // 共用小工具：頭像、名牌、牌組、音效、結算畫面
-import{Sfx}from'../../common/sfx.js';
+export{Snd}from'./sound.js';
 import{kind,kName,WIND}from'./rules.js';
 import{tileEl}from'./tiles.js';
 export const $=s=>document.querySelector(s);
@@ -19,22 +19,15 @@ export const roundName=v=>`${WIND[v.rw%4]}風圈`;
 export function meld(m,x){const g=el('span','m');if(!m.ids){for(let i=0;i<4;i++)g.append(tileEl(-1));return g}m.ids.forEach((id,i)=>{const t=tileEl(!m.open&&i>0&&i<3?-1:kind(id));if(m.x===id&&x)t.classList.add('from');g.append(t)});return g}
 export const flowers=f=>{const g=el('span','m fl');f.forEach(id=>g.append(tileEl(kind(id))));return g};
 
-export class Snd extends Sfx{
-  clack(pan=0,v=1){const k=.94+Math.random()*.12;this.knock([[2350*k,.42,.03],[3480*k,.2,.018],[1180*k,.34,.05],[520*k,.2,.06]],.42,4200,.42*v,Math.max(-1,Math.min(1,pan))*.6)}
-  click(){this.knock([[2600,.16,.018],[1500,.1,.02]],.12,4300,.45)}
-  shuffle(){for(let i=0;i<34;i++)setTimeout(()=>this.clack(Math.random()*1.6-.8,.16+Math.random()*.3),i*22+Math.random()*50);for(let i=0;i<9;i++)setTimeout(()=>this.clack(Math.random()-.5,.5),830+i*66)}
-  call(t,voice=true){this.knock([[190,.7,.14],[95,.5,.2]],.3,900,.6);if(voice)this.say(t,{rate:1.05})}
-  hu(me){this.seq([[523,0],[659,.1],[784,.2],[1047,.32],[1319,.46]],{l:.6,v:me?.2:.13});this.hiss({f0:900,f1:5200,l:.7,v:.06,q:.7})}
-  turn(){this.seq([[880,0],[1175,.09]],{l:.2,v:.1})}
-  flower(){this.seq([[1319,0],[1760,.07]],{l:.3,v:.07,type:'sine'})}}
 // 依事件出聲並回傳要不要喊牌。voice：要不要用語音
 export const CALL={chi:'吃',pon:'碰',kan:'槓',win:'胡',flat:'流局'};
 export const callOf=e=>e.k==='win'?(e.zimo?'自摸':'胡'):e.k==='flower'?'補花':CALL[e.k];
 
-// ── 結算。who(i) 是名字，me 是自己是哪一家（-1 沒有）
-export function result(v,{me=-1,wait=false,onNext,host=false,left}={}){const E=v.end,b=el('div','res'),P=v.p,w=E.type==='win'?P[E.i]:null,rank=E.over&&P.map((p,i)=>i).sort((a,b)=>P[b].sc-P[a].sc);
-  const h=el('header','');if(w){const s=el('b','stamp',E.zimo&&!E.eight?'自摸':'胡');h.append(s,avatar(E.i));const t=el('div','');t.append(el('h2','',w.nm),el('p','',E.eight?'八張花全到齊':E.zimo?'自己摸到 '+kName(kind(E.id)):`${P[E.from].nm} 打出 ${kName(kind(E.id))}`));h.append(t);const n=el('p','sum');n.append(el('b','',E.tai),' 台');h.append(n)}else{h.append(el('b','stamp flat','流局'));const t=el('div','');t.append(el('h2','','沒有人胡牌'),el('p','','牌摸完了，莊家繼續坐莊'));h.append(t)}b.append(h);
-  if(w){const r=el('div','wh');E.melds.forEach(m=>r.append(meld({...m,open:true})));const g=el('span','m');E.hand.forEach(id=>g.append(tileEl(kind(id))));r.append(g);if(E.id!==null){const g=el('span','m win');g.append(tileEl(kind(E.id)));r.append(g)}if(E.flowers.length)r.append(flowers(E.flowers));b.append(r);
-    const u=el('ul','tai');E.items.forEach(([n,t])=>{const li=el('li','');li.append(el('span','',n),el('b','',t+' 台'));u.append(li)});if(!E.items.length)u.append(el('li','none','沒有加台，只算底分'));b.append(u);if(E.extra)b.append(el('p','note',`跟莊家之間多算 ${E.extra} 台`))}
-  if(rank)b.append(el('h3','','這一場的名次'));const s=el('ol','sc'+(rank?' rank':''));(rank||[0,1,2,3]).forEach((i,n)=>{const li=el('li',i===me?'me':'');if(rank)li.append(el('em','',`第 ${n+1} 名`));li.append(avatar(i),el('span','',P[i].nm));const d=E.delta[i];li.append(el('i',d>0?'up':d<0?'dn':'',d>0?'+'+d:d||'0'),el('b','',P[i].sc));s.append(li)});b.append(s);
+// ── 結算。who(i) 是名字，me 是自己是哪一家（-1 沒有）。同一局只有第一次會播進場動畫
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let shown='';
+export function result(v,{me=-1,wait=false,onNext,host=false,snd}={}){const E=v.end,b=el('div','res'),P=v.p,w=E.type==='win'?P[E.i]:null,rank=E.over&&P.map((p,i)=>i).sort((a,b)=>P[b].sc-P[a].sc),key=v.gid+':'+v.no,anim=!calm&&shown!==key;shown=key;let sum,T=700,n=0;const later=(f,t)=>anim?setTimeout(()=>b.isConnected&&f(),t):0,num=(e,a,z,t,ms,sign)=>{const put=x=>e.textContent=(sign&&x>0?'+':'')+x;if(!anim||a===z){put(z);return}put(a);later(()=>{const t0=performance.now(),f=()=>{if(!b.isConnected)return;const u=Math.min(1,(performance.now()-t0)/ms);put(Math.round(a+(z-a)*(1-(1-u)**3)));if(u<1)requestAnimationFrame(f)};f()},t)};b.classList.toggle('anim',anim);
+  const h=el('header','');if(w){const s=el('b','stamp',E.zimo&&!E.eight?'自摸':'胡');h.append(s,avatar(E.i));const t=el('div','');t.append(el('h2','',w.nm),el('p','',E.eight?'八張花全到齊':E.zimo?'自己摸到 '+kName(kind(E.id)):`${P[E.from].nm} 打出 ${kName(kind(E.id))}`));h.append(t);const n=el('p','sum');sum=el('b','',anim?0:E.tai);n.append(sum,' 台');h.append(n)}else{h.append(el('b','stamp flat','流局'));const t=el('div','');t.append(el('h2','','沒有人胡牌'),el('p','','牌摸完了，莊家繼續坐莊'));h.append(t)}b.append(h);
+  if(w){const r=el('div','wh');E.melds.forEach(m=>r.append(meld({...m,open:true})));const g=el('span','m');E.hand.forEach(id=>g.append(tileEl(kind(id))));r.append(g);if(E.id!==null){const g=el('span','m win');g.append(tileEl(kind(E.id)));r.append(g)}if(E.flowers.length)r.append(flowers(E.flowers));r.querySelectorAll('.t').forEach((t,i)=>t.style.setProperty('--i',i));b.append(r);
+    const u=el('ul','tai');let acc=0;T=1150;const gap=Math.min(260,1900/Math.max(1,E.items.length));E.items.forEach(([n,t],i)=>{const li=el('li','');li.style.animationDelay=T+i*gap+'ms';li.append(el('span','',n),el('b','',t+' 台'));u.append(li);later(()=>{acc+=t;sum.textContent=Math.min(acc,E.tai);snd?.item(i)},T+i*gap)});if(!E.items.length)u.append(el('li','none','沒有加台，只算底分'));b.append(u);T+=E.items.length*gap+120;later(()=>{sum.textContent=E.tai;sum.classList.add('pop');if(E.items.length)snd?.sum()},T);if(E.extra)b.append(el('p','note',`跟莊家之間多算 ${E.extra} 台`))}
+  if(rank)b.append(el('h3','','這一場的名次'));const s=el('ol','sc'+(rank?' rank':''));s.style.setProperty('--t',T+'ms');(rank||[0,1,2,3]).forEach((i,n)=>{const li=el('li',i===me?'me':'');li.style.setProperty('--i',n);if(rank)li.append(el('em','',`第 ${n+1} 名`));li.append(avatar(i),el('span','',P[i].nm));const d=E.delta[i],x=el('i',d>0?'up':d<0?'dn':''),y=el('b','');num(x,0,d,T+150,700,1);num(y,P[i].sc-d,P[i].sc,T+150,700);li.append(x,y);s.append(li)});b.append(s);
   const f=el('footer','');if(E.over&&!host)f.append(el('p','','打完了！等螢幕開始下一場'));else if(wait)f.append(el('p','','等其他人按下一局'));else if(onNext){const k=btn(E.over?'再玩一場':'下一局',onNext,'go');f.append(k)}const c=el('p','cd');f.append(c);b.append(f);b.cd=n=>{c.textContent=n>0?`${n} 秒後自動開始`:''};return b}
