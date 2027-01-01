@@ -1,0 +1,17 @@
+/* 配對面板與手機連線表單。每款遊戲自己設這些變數：
+   --pc-bg 面板底、--pc-ink 字、--pc-dim 次要字、--pc-in 內凹底、--pc-go 主按鈕、--pc-go-ink 主按鈕字、--pc-font 字型、--pc-num 代碼字型 */
+.pair{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;align-items:center;background:var(--pc-bg);color:var(--pc-ink);padding:18px;width:min(440px,100%);font-family:var(--pc-font,inherit)}
+.pair-qr{width:132px;height:132px;background:#fff;padding:8px}.pair-qr svg{width:100%;height:100%;display:block}
+.pair h2{margin:0;font-size:20px;line-height:1.25;font-weight:900}.pair p{margin:3px 0}.pair-how{font-size:14.5px;line-height:1.4;color:var(--pc-dim)}
+.pair-code{font:700 38px/1.05 var(--pc-num,inherit);letter-spacing:.1em}
+.pair-seats{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;list-style:none;margin:0;padding:0}.pair-seats li{padding:6px 4px;background:var(--pc-in);color:var(--pc-dim);text-align:center;font-size:14.5px;border-radius:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pair-seats li.on{background:var(--pc-ink);color:var(--pc-bg);font-weight:700}.pair-seats li.lost{text-decoration:line-through}
+.pair-st{grid-column:1/-1;font-size:14.5px;font-weight:700}.pair-st:empty{display:none}
+.pair-pad{grid-column:1/-1;min-height:44px;font:700 15px/1 var(--pc-font,inherit);border:0;border-radius:4px;background:var(--pc-in);color:var(--pc-ink)}
+@media(max-width:500px){.pair{padding:14px;gap:6px 12px}.pair-qr{width:116px;height:116px;padding:7px}.pair h2{font-size:18px}.pair-how{font-size:13.5px}.pair-code{font-size:33px}}
+@media(max-height:500px){.pair{width:318px;padding:12px 14px;gap:4px 12px;align-content:center}.pair-qr{width:112px;height:112px;padding:6px}.pair h2{font-size:16.5px}.pair-how{font-size:13px;line-height:1.3}.pair-code{font-size:31px}.pair-seats{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.pair-seats li{font-size:13px;padding:4px 2px}}
+.padf{min-height:100%;display:grid;align-content:center;gap:12px;width:min(340px,88%);margin:auto;padding:22px 0;color:var(--pc-ink);font-family:var(--pc-font,inherit)}.padf[hidden]{display:none}
+.padf h1{margin:0;font-size:34px;line-height:1.1;font-weight:900}.padf ul{margin:0;padding-left:1.2em;font-size:15.5px;line-height:1.5}
+.padf input{min-height:50px;width:100%;box-sizing:border-box;padding:0 12px;border:2px solid var(--pc-dim);border-radius:4px;background:var(--pc-in);color:var(--pc-ink);font:500 18px/1 var(--pc-font,inherit);-webkit-user-select:text;user-select:text}.padf input::placeholder{color:var(--pc-dim)}
+.padf .padf-code{font:700 38px/1 var(--pc-num,inherit);letter-spacing:.2em;text-align:center;min-height:66px;text-transform:uppercase}
+.padf-go{min-height:60px;border:0;border-radius:4px;background:var(--pc-go);color:var(--pc-go-ink,#fff);font:900 21px/1 var(--pc-font,inherit)}.padf-go:disabled{opacity:.6}.padf-err{margin:0;min-height:1.4em;font-weight:700}.padf-warn{margin:0;padding:10px 12px;background:var(--pc-in);font-size:15px;line-height:1.45}.padf-back{background:none;border:0;color:var(--pc-dim);text-decoration:underline;min-height:44px;font:500 15px/1 var(--pc-font,inherit)}
+.padf-veil{position:fixed;inset:0;z-index:99;display:grid;place-content:center;background:rgba(0,0,0,.72);color:#fff;font-size:20px;font-weight:700;text-align:center;padding:20px}.padf-veil[hidden]{display:none}

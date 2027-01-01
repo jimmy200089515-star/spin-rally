@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>旋風高爾夫</title>
+<meta name="description" content="手機當球桿，平板、電腦或另一支手機當螢幕。真的揮桿，最多 4 人輪流打。">
+<meta name="theme-color" content="#0f2a1c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="../common/pair.css">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c" aria-label="球場"></canvas>
+<main id="menu" hidden>
+  <div class="m-in">
+    <header><h1>旋風高爾夫</h1><p>手機就是球桿，真的揮出去</p></header>
+    <div id="mPair"></div>
+    <form id="mSet">
+      <fieldset><legend>人數</legend><div class="seg" id="sN"></div></fieldset>
+      <fieldset><legend>打幾洞</legend><div class="seg" id="sH"></div></fieldset>
+      <fieldset><legend>難度</legend><div class="seg" id="sE"></div></fieldset>
+      <fieldset><legend>電腦對手</legend><div class="seg" id="sB"></div></fieldset>
+      <button id="mGo">開始</button>
+      <a id="mMore" href="../">其他遊戲</a>
+    </form>
+  </div>
+</main>
+<section id="hud" hidden>
+  <div id="hHole"><b id="hN"></b><span id="hT"></span></div>
+  <div id="hWho"><i id="hCol"></i><b id="hName"></b><span id="hStroke"></span></div>
+  <canvas id="hMap"></canvas>
+  <div id="hWind"><svg id="hArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 10h-4v10H9V12H5z"/></svg><span id="hW"></span></div>
+  <div id="hDist"><b id="hD"></b><span>公尺</span><em id="hLie"></em></div>
+  <p id="hSay" role="status"></p>
+  <div id="ctl">
+    <div id="cAim"><button id="cL" aria-label="往左瞄準"><svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8"/></svg></button><button id="cR" aria-label="往右瞄準"><svg viewBox="0 0 24 24"><path d="M9 4l8 8-8 8"/></svg></button></div>
+    <div id="cClub"><button id="cUp" aria-label="換遠一點的桿"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 8 8"/></svg></button><button id="cName"></button><button id="cDn" aria-label="換近一點的桿"><svg viewBox="0 0 24 24"><path d="M4 9l8 8 8-8"/></svg></button></div>
+    <button id="cSwing"><span id="cT">按住往下拉</span></button>
+  </div>
+  <div id="bar"><i id="bFill"></i><u id="bSug"></u></div>
+  <div id="top"><button id="tSnd" aria-label="聲音"></button><button id="tMenu">選單</button></div>
+</section>
+<section id="card" hidden><div><h2 id="kT"></h2><div id="kWrap"><table id="kTab"></table></div><button id="kGo">下一洞</button><button id="kEnd" class="ghost">回選單</button></div></section>
+<section id="pad" hidden>
+  <div id="pForm"></div>
+  <div id="pUI" hidden>
+    <header><h1 id="pHead"></h1><p id="pInfo"></p></header>
+    <ol id="pCard"></ol>
+    <button id="pGo">開始</button>
+    <div id="pMid"><canvas id="pMap"></canvas>
+      <div id="pNums"><p class="big"><b id="pDist"></b> 公尺</p><p id="pLie"></p><p class="w"><svg id="pArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l7 10h-4v10H9V12H5z"/></svg><span id="pWind"></span></p>
+        <div id="pClub"><button id="pUp" aria-label="換遠一點的桿"><svg viewBox="0 0 24 24"><path d="M4 15l8-8 8 8"/></svg></button><div><button id="pClubN"></button><small id="pClubD"></small></div><button id="pDn" aria-label="換近一點的桿"><svg viewBox="0 0 24 24"><path d="M4 9l8 8 8-8"/></svg></button></div>
+        <div id="pAim"><button id="pL">左</button><span>方向</span><button id="pR">右</button></div>
+      </div></div>
+    <div id="pBar"><i id="pFill"></i><u id="pSug"></u></div><p id="pSugT"></p>
+    <button id="pSwing"><span id="pSwingT">按住揮桿</span></button>
+    <button id="pSet">設定</button>
+    <div id="pOpt" hidden><label>揮多大力算滿力 <select id="pForce"><option value="soft">輕輕揮</option><option value="mid">一般</option><option value="hard">用力揮</option></select></label><label><input type="checkbox" id="pLeft"> 我是左撇子</label></div>
+  </div>
+</section>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

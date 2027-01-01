@@ -11,12 +11,16 @@
 <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
 </head>
 <body class="boot">
+<main id="pick"><h1>旋風遊戲</h1><p>手機當控制器，這台當螢幕。選一款開始</p>
+  <div><button id="gPP"><img src="./img/pingpong.jpg" alt="" width="640" height="360"><b>桌球</b><span>手機當球拍，真的揮</span></button>
+  <a href="./golf/"><img src="./img/golf.jpg" alt="" width="640" height="360"><b>高爾夫</b><span>手機當球桿，最多 4 人</span></a></div></main>
 <canvas id="view" aria-label="球桌畫面"></canvas>
 <div id="load"><b>旋風桌球</b><span id="loadt">正在擺球桌</span></div>
 
 <main id="home" hidden>
   <section class="menu">
     <h1>旋風桌球</h1>
+    <a id="more" href="./">其他遊戲</a>
     <div id="mA">
       <div class="play"><button class="go" id="bAI">跟電腦打</button><button id="bDr">練習球路</button></div>
       <div class="seg" id="lvl" aria-label="電腦強度"></div>
@@ -53,6 +57,9 @@
   </div>
 </section>
 <script src="./vendor/qrcode.js"></script>
-<script type="module" src="./js/main.js"></script>
+<script>
+// 掃 QR code 進來的直接當球拍，其他人先選遊戲；選了桌球才載入桌球
+(()=>{const p=document.getElementById('pick'),go=()=>{p.remove();import('./js/main.js')};if(/^#pad/.test(location.hash)||/[?&]g=pingpong/.test(location.search))go();else document.getElementById('gPP').onclick=go})();
+</script>
 </body>
 </html>

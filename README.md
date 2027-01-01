@@ -90,3 +90,9 @@
 | `js/main.js` | 選單與比賽流程 |
 
 使用的開源程式：three.js、PeerJS、qrcode-generator（皆為 MIT 授權）。字型 Saira 採 OFL 授權。
+
+
+## 遊戲
+
+- 桌球：手機當球拍
+- 高爾夫（`golf/`）：手機當球桿，最多 4 人輪流打，共 6 洞
