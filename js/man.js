@@ -42,7 +42,7 @@ export class Man{
     const act=s.tau!=null&&s.tau>-.75&&s.tau<.5,cheer=this.mood&&this.moT<2.6,w=(n,r)=>1-Math.exp(-dt*r);
     const crouch=cheer?(this.mood>0?.90:.87):act?.775:s.idle?.86:.805;this.hy+=(crouch-this.hy)*w(0,7);const bob=.012*Math.sin(this.t*(act?9:3.2))+(cheer&&this.mood>0?.07*Math.abs(Math.sin(this.moT*7))*ss(2.4,1.6,this.moT):0);
     // 腳步
-    for(const f of this.feet){const dx=this.x+f.s*(act?.31:.25)+cl(s.v*.10,-.16,.16),dz=this.z+(f.s*H>0?.10:-.10)+.04;if(f.k>=1){const o=this.feet[f.s>0?0:1],e=Math.hypot(dx-f.x,dz-f.z);if(o.k>=.6&&e>(act?.10:.13)){f.k=0;f.sx=f.x;f.sz=f.z;f.d=cl(.10+e*.18,.11,.22)}}if(f.k<1){f.k=Math.min(1,f.k+dt/f.d);const q=ss(0,1,f.k);f.x=lerp(f.sx,dx,q);f.z=lerp(f.sz,dz,q);f.y=Math.sin(PI*f.k)*.055}else f.y=0}
+    for(const f of this.feet){const dx=this.x+f.s*(act?.31:.25)+cl(s.v*.10,-.16,.16),dz=this.z+(f.s*H>0?.10:-.10)+.04;if(Math.hypot(dx-f.x,dz-f.z)>.8){f.x=f.sx=dx;f.z=f.sz=dz;f.k=1}if(f.k>=1){const o=this.feet[f.s>0?0:1],e=Math.hypot(dx-f.x,dz-f.z);if(o.k>=.6&&e>(act?.10:.13)){f.k=0;f.sx=f.x;f.sz=f.z;f.d=cl(.10+e*.18,.11,.22)}}if(f.k<1){f.k=Math.min(1,f.k+dt/f.d);const q=ss(0,1,f.k);f.x=lerp(f.sx,dx,q);f.z=lerp(f.sz,dz,q);f.y=Math.sin(PI*f.k)*.055}else f.y=0}
     // 揮拍關鍵姿勢
     const R0={h:v(H*.20,1.02+.02*Math.sin(this.t*2.1),-.44),t:v(-H*.25,.62,-.75),n:v(-H,.05,.2),y:0,le:.34};let hp=R0.h,tip=R0.t,nr=R0.n,yaw=0,le=R0.le,fast=11;
     if(s.idle&&!s.serve){hp=v(H*.27,.86,-.20);tip=v(H*.1,-.35,-.9);nr=v(-H,0,0);le=.10}

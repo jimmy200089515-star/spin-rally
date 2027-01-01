@@ -1,7 +1,7 @@
 // 自動畫質：太慢時先試著降一次，確認「真的有變順」才留著，沒用就還原。
 // 省電模式和網頁內嵌會把畫面鎖在 30 格，這種時候降解析度只會變糊、不會變順。
 //   k：解析度倍率，s：邊緣平滑取樣數，fx：接縫陰影、景深等效果（2 全開、1 省一點、0 關）
-export const LV=[{k:1,s:4,fx:2},{k:.84,s:4,fx:2},{k:.72,s:2,fx:1},{k:.6,s:2,fx:0}];
+export const LV=[{k:1,s:4,fx:2},{k:1,s:4,fx:1},{k:.86,s:2,fx:1},{k:.72,s:2,fx:0},{k:.6,s:2,fx:0}];
 const med=a=>{const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
 export class Quality{
   constructor(set){this.set=set;this.i=0;this.best=0;this.a=[];this.T=0;this.skip=40;this.base=0;this.lock=0;this.ok=0;this.up=0}
